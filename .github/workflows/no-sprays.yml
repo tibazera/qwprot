@@ -18,7 +18,7 @@ jobs:
         run: |
           base='${{ github.event.pull_request.base.sha || github.event.before }}'
           test -n "$base" && test "$base" != '0000000000000000000000000000000000000000' || base=HEAD~1
-          if git diff -- "$base" HEAD | grep -E 'MVD_PEXT1_SPRAYS|clc_spray|svc_spray|spraynet_|mvdhidden_spray'; then
+          if git diff "$base" HEAD -- . ':(exclude).github/workflows/no-sprays.yml' ':(exclude)ANTILAG1_PORT.md' | grep -E 'MVD_PEXT1_SPRAYS|clc_spray|svc_spray|spraynet_|mvdhidden_spray'; then
             echo 'Sprays are not part of the Antilag 1 protocol series.' >&2
             exit 1
           fi
