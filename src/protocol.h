@@ -32,7 +32,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #ifdef PROTOCOL_VERSION_FTE 
 # define FTE_PEXT_TRANS				0x00000008	// .alpha support
-//#define FTE_PEXT_ACCURATETIMINGS	0x00000040  // qqshka: not actually used in ezquake.
+# define FTE_PEXT_ACCURATETIMINGS	0x00000040
 //												// I added it to ezquake in hope that someone made some
 //												// rockets(enitities) smoothing code...
 # define FTE_PEXT_HLBSP				0x00000200	// stops fte servers from complaining
@@ -67,8 +67,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 # define MVD_PEXT1_HIDDEN_MESSAGES   (1 <<  5) // dem_multiple(0) packets are in format (<length> <type-id>+ <packet-data>)*
 //# define MVD_PEXT1_SERVERSIDEWEAPON2 (1 <<  6) // Server-side weapon selection supports clc_mvd_weapon_full_impulse.
 												 // Can be defined in a project Makefile
-// # define	MVD_PEXT1_WEAPONPREDICTION	(1 <<  7) // Weapon prediction
-// # define	MVD_PEXT1_SIMPLEPROJECTILE	(1 <<  8) // Simple projectiles
+# define	MVD_PEXT1_WEAPONPREDICTION	(1 <<  7) // Weapon prediction
+# define	MVD_PEXT1_SIMPLEPROJECTILE	(1 <<  8) // Simple projectiles
+# define	MVD_PEXT1_EZCSQC			(1 << 10) // Native EZCSQC prediction payloads
 
 # if defined(MVD_PEXT1_DEBUG_ANTILAG) || defined(MVD_PEXT1_DEBUG_WEAPON)
 #  define MVD_PEXT1_DEBUG
@@ -237,6 +238,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifdef FTE_PEXT_CSQC
 #define svc_fte_csqcentities	76
 #define svc_fte_csqcentities_sized	92	// as svc_fte_csqcentities, with a length prefix per update (sv_csqcdebug)
+#endif
+#ifdef MVD_PEXT1_EZCSQC
+#define svc_ezcsqc_setup		77	// Native EZCSQC reliable setup payloads
 #endif
 #define svc_qizmovoice			83
 
@@ -524,6 +528,10 @@ typedef struct sprojectile_state_s {
 typedef struct packet_entities_s {
 	int				num_entities;
 	entity_state_t	entities[MAX_MVD_PACKET_ENTITIES];
+#ifdef MVD_PEXT1_SIMPLEPROJECTILE
+	int			num_sprojectiles;
+	sprojectile_state_t sprojectiles[MAX_SIMPLEPROJECTILES];
+#endif
 } packet_entities_t;
 
 typedef struct usercmd_s {
